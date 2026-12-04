@@ -15,7 +15,7 @@ for(const entry of readdirSync(directory))if(entry!=='.git')rmSync(join(director
 for(const entry of readdirSync('out'))cpSync(resolve('out',entry),join(directory,entry),{recursive:true});
 mkdirSync(join(directory,'.github/workflows'),{recursive:true});
 cpSync('scripts/pages_workflow.yml',join(directory,'.github/workflows/pages.yml'));
-writeFileSync(join(directory,'README.md'),`# Onos demo\n\nPublic static preview: ${site}\n\nGenerated HTML, JavaScript, CSS and synthetic demo data only. The application source repository remains private. Email and Google sign-in are local demo flows; no live backend or real transactions are connected.\n`);
+writeFileSync(join(directory,'README.md'),`# Onos demo\n\nPublic static preview: ${site}\n\nGenerated HTML, JavaScript, CSS and synthetic demo data only. Application source: https://github.com/hatuhn/onospod_finance. Email and Google sign-in are local demo flows; no live backend or real transactions are connected.\n`);
 command('git',['config','user.name',identity.login],directory);
 command('git',['config','user.email',`${identity.id}+${identity.login}@users.noreply.github.com`],directory);
 command('git',['add','.'],directory);

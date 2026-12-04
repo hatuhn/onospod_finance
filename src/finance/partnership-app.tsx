@@ -1,8 +1,9 @@
 'use client';
 
 import {useState,useSyncExternalStore,type FormEvent} from 'react';
-import {ArrowDownToLine,ArrowDownUp,Eye,FileText,LayoutDashboard,Pencil,Plus,RotateCcw,Users,X} from 'lucide-react';
+import {ArrowDownToLine,ArrowDownUp,Eye,FileText,FolderOpen,LayoutDashboard,Pencil,Plus,RotateCcw,Users,X} from 'lucide-react';
 import {Area,AreaChart,CartesianGrid,Tooltip,XAxis,YAxis} from 'recharts';
+import {PartnershipDocuments} from './partnership-documents';
 import {PartnershipShell} from './workspace-shell';
 import {base} from './routes';
 import {useBrowserQuery} from './browser-query';
@@ -37,7 +38,7 @@ export function PartnershipApp({page,query:initialQuery}:{page:string;query:stri
   const invalid=!dateValid(range.from)||!dateValid(range.to)||range.from>range.to||range.to>asOf;
   const view=partnershipView(data,{...range,customer:params.get('customer')??'',search:params.get('search')??'',level:params.get('level')??''});
   const customerName=(id:string)=>data.customers.find(row=>row.id===id)?.custom_sku??id;
-  const links=[{id:'overview',key:'partnerOverview',Icon:LayoutDashboard},{id:'customers',key:'partnerCustomers',Icon:Users},{id:'contracts',key:'partnerContracts',Icon:FileText},{id:'cashflow',key:'partnerCashflow',Icon:ArrowDownUp}];
+  const links=[{id:'overview',key:'partnerOverview',Icon:LayoutDashboard},{id:'customers',key:'partnerCustomers',Icon:Users},{id:'contracts',key:'partnerContracts',Icon:FileText},{id:'cashflow',key:'partnerCashflow',Icon:ArrowDownUp},{id:'documents',key:'partnerDocuments',Icon:FolderOpen}];
   const title=l.t(links.find(row=>row.id===page)!.key);
   const href=(target:string,changes:Record<string,string>={})=>{const next=new URLSearchParams(query);for(const [key,value] of Object.entries(changes)){if(value)next.set(key,value);else next.delete(key);}return root+'/'+target+(next.size?'?'+next:'');};
   const location=href(page);const clear=()=>window.location.assign(root+'/'+page+'?lang='+locale);
@@ -66,6 +67,7 @@ export function PartnershipApp({page,query:initialQuery}:{page:string;query:stri
     }catch(error){const code=error instanceof Error&&error.message.startsWith('partner')?error.message:'partnerSaveFailed';setError(code);return false;}
   };
   const exportCsv=()=>{const blob=new Blob([csvText([table],seed,locale,l)],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`partnership-${page}-${range.from}-${range.to}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  if(page==='documents') return <PartnershipShell title={title} page={page} locale={locale} location={location} l={l} links={links.map(row=>({...row,label:l.t(row.key),href:href(row.id)}))} changeLanguage={lang=>window.location.assign(href(page,{lang}))}><PartnershipDocuments data={data} l={l}/></PartnershipShell>;
   return <PartnershipShell title={title} page={page} locale={locale} location={location} l={l} links={links.map(row=>({...row,label:l.t(row.key),href:href(row.id)}))} changeLanguage={lang=>window.location.assign(href(page,{lang}))}>
     <div className="page-heading"><div><h1>{title}</h1><p>{l.t('partnerBasis')}</p></div><div className="controls"><Button onClick={exportCsv} disabled={invalid}><ArrowDownToLine size={16}/>{l.actions.exportCsv}</Button><Button variant="default" className="partner-primary" onClick={()=>create(kind)}><Plus size={16}/>{l.t(kind==='customer'?'partnerAddCustomer':kind==='contract'?'partnerAddContract':'partnerAddTransaction')}</Button></div></div>
     <p className="scope-note">{l.t('partnerDemoStorage')}</p>

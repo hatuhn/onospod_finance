@@ -3,7 +3,7 @@ import {pages} from '../src/finance/routes';
 import {language} from '../src/finance/i18n';
 const prefix='/onospod_finance-demo';const root=prefix+'/admin/finance-demo';
 const routes=[...Object.entries(pages).map(([page,key])=>({path:root+'/'+page+'/',title:(lang:'vi'|'en')=>language(lang).navigation[key]})),...[
- ['onosexpress','overview','expressOverview'],['onosexpress','shipments','expressShipments'],['onosexpress','carriers','expressCarriers'],['warehouse','overview','warehouseOverview'],['partnership','overview','partnerOverview'],['partnership','customers','partnerCustomers'],['partnership','contracts','partnerContracts'],['partnership','cashflow','partnerCashflow'],
+ ['onosexpress','overview','expressOverview'],['onosexpress','shipments','expressShipments'],['onosexpress','carriers','expressCarriers'],['warehouse','overview','warehouseOverview'],['partnership','overview','partnerOverview'],['partnership','customers','partnerCustomers'],['partnership','contracts','partnerContracts'],['partnership','cashflow','partnerCashflow'],['partnership','documents','partnerDocuments'],
 ].map(([workspace,page,key])=>({path:root+'/workspaces/'+workspace+'/'+page+'/',title:(lang:'vi'|'en')=>language(lang).t(key)}))];
 for(const lang of ['vi','en'] as const)for(const route of routes)test(`static ${lang} ${route.path}`,async({page})=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));

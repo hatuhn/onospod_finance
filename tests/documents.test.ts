@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {cleanDocumentName,descendants,documentRows,type DocumentItem} from '../src/finance/document-repository';
+const item=(id:string,parentId:string|null,extra:Partial<DocumentItem>={}):DocumentItem=>({id,parentId,name:id,kind:'folder',customerId:'',contractId:'',mime:'',size:0,blob:null,starred:false,trashedAt:null,trashRoot:null,createdAt:'2026-11-17',updatedAt:'2026-11-17',actor:'Minh Tran',...extra});
+describe('document library selectors',()=>{
+ it('finds all descendants without looping on malformed cycles',()=>{expect([...descendants([item('a',null),item('b','a'),item('c','b'),item('d',null)],'a')]).toEqual(['a','b','c']);expect(descendants([item('a','b'),item('b','a')],'a').size).toBe(2);});
+ it('searches across folders, respects links and separates starred/trash',()=>{const rows=[item('folder',null),item('agreement','folder',{customerId:'PC-001',contractId:'PCT-001',starred:true}),item('deleted',null,{trashedAt:'2026-11-17'})];const filter={parentId:null,view:'files',search:'',customer:'',contract:''};expect(documentRows(rows,filter).map(row=>row.id)).toEqual(['folder']);expect(documentRows(rows,{...filter,search:'agree',customer:'PC-001',contract:'PCT-001'})).toHaveLength(1);expect(documentRows(rows,{...filter,view:'starred'}).map(row=>row.id)).toEqual(['agreement']);expect(documentRows(rows,{...filter,view:'trash'}).map(row=>row.id)).toEqual(['deleted']);});
+ it('validates file and folder names',()=>{expect(cleanDocumentName('  Agreement.txt ')).toBe('Agreement.txt');for(const name of ['', '../x','a\\b','x\n.txt','x'.repeat(161)])expect(()=>cleanDocumentName(name)).toThrow('docsInvalidName');});
+});

@@ -11,7 +11,7 @@ for(const lang of ['vi','en'] as const)for(const [page,key] of [['overview','par
   await browser.goto(`${root}/${page}?lang=${lang}`);
   await expect(browser.getByRole('heading',{level:1})).toHaveText(language(lang).t(key));
   await expect(browser.locator('.workspace-switcher a')).toHaveCount(4);
-  await expect(browser.locator('nav a')).toHaveCount(4);
+  await expect(browser.locator('nav a')).toHaveCount(5);
   await expect(browser.locator('tbody tr').first()).toBeVisible();
   for(const width of [1440,1024,768,390]){
     await browser.setViewportSize({width,height:1000});
