@@ -11,13 +11,15 @@ This is a standalone frontend demo. All routes remain isolated under `/admin/fin
 | Onospod | `/admin/finance-demo/overview` | Finance reports, order P&L, invoices, balances and production SKU reporting |
 | OnosExpress | `/admin/finance-demo/workspaces/onosexpress/overview` | Shipping dashboard, shipments, carrier reports and CSV exports |
 | Warehouse | `/admin/finance-demo/workspaces/warehouse/overview` | Workspace shell; inventory workflows are not implemented |
-| Partnership | `/admin/finance-demo/workspaces/partnership/overview` | Customer profiles, Standard/Silver/Gold/Diamond levels, resource contracts and customer cashflow |
+| Partnership | `/admin/finance-demo/workspaces/partnership/overview` | Customer profiles, Standard/Silver/Gold/Diamond levels, resource contracts, customer cashflow, local document folders and Word/spreadsheet editors |
 
 The workspace switcher remembers the last page in each workspace. Append `?lang=vi` or `?lang=en` to select a language.
 
 The login form is at `/admin/finance-demo/login`. Email sign-in and the Google button are **local demo flows**, not live authentication. Use the publicly documented fixture credentials in `mock-data/auth_demo.json`, or choose **Fill demo account**. Passwords are not persisted. Prototype routes remain directly accessible.
 
 Partnership records persist in browser local storage and are separate from the Onospod ledger. Demo sign-in sessions use session storage. No backend, database, Google OAuth or carrier/payment API is connected. Contracts are sample records, without signing or real transactions.
+
+Partnership Documents (`/admin/finance-demo/workspaces/partnership/documents`) provides Drive-style folders and browser-local uploads in IndexedDB. Open DOCX, XLSX or CSV from the library, or choose **New Word / New spreadsheet**. The editors use Tiptap and FortuneSheet with Mammoth/docx and ExcelJS for local conversion. **Save a copy** keeps the original bytes and retains folder/customer/contract associations; **Export** downloads the edited DOCX/XLSX. Basic formatting and formulas are supported; complex Office layout, charts, macros, external data and legacy `.doc`/`.xls` are not. Files do not sync between devices and are removed if browser data is cleared.
 
 ## Contents
 - **`SPEC.md`** — canonical full functional specification, finance rules, all 15 screens, acceptance tests

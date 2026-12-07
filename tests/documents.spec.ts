@@ -28,3 +28,9 @@ test('reports blocked storage and keeps uploaded HTML inactive',async({page,cont
  await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{value:{open(){throw new Error('blocked');}}});});await page.goto(root+'?lang=en');await expect(page.locator('.docs-alert')).toContainText('Cannot read or save browser storage');
  const safe=await context.newPage();await safe.goto(root+'?lang=en');await safe.locator('input[type=file]').setInputFiles({name:'untrusted.html',mimeType:'text/html',buffer:Buffer.from('<script>window.document.body.innerHTML="UNSAFE"</script>')});await safe.getByRole('button',{name:'untrusted.html',exact:true}).click();await expect(safe.getByRole('dialog')).toContainText('Preview is unavailable');await expect(safe.getByRole('dialog').locator('iframe')).toHaveCount(0);
 });
+test('folder tiles open only their child files and folders, and breadcrumbs navigate parents',async({page})=>{
+ await page.goto(root+'?lang=en');await expect(page.locator('.docs-tile')).toHaveCount(3);
+ await page.locator('.docs-tile').filter({has:page.getByRole('button',{name:'Contracts',exact:true})}).locator('.docs-tile-top').click();
+ await expect(page.locator('.docs-tile')).toHaveCount(1);await expect(page.locator('.docs-tile')).toContainText('Northstar Commerce');await page.locator('.docs-tile-top').click();await expect(page.locator('.docs-tile')).toHaveCount(1);await expect(page.locator('.docs-tile')).toContainText('Partnership agreement.txt');
+ await page.locator('.docs-breadcrumb').getByRole('button',{name:'Contracts',exact:true}).click();await expect(page.locator('.docs-tile')).toContainText('Northstar Commerce');await page.locator('.docs-breadcrumb').getByRole('button',{name:'My files',exact:true}).click();await expect(page.locator('.docs-tile')).toHaveCount(3);
+});
